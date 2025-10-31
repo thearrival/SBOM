@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0-alpine
+    container_name: sbom-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sbom_transparency_check
+      MYSQL_USER: sbom_user
+      MYSQL_PASSWORD: sbom_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Application
+  app:
+    build: .
+    container_name: sbom-app
+    environment:
+      DATABASE_URL: mysql://sbom_user:sbom_password@db:3306/sbom_transparency_check
+      JWT_SECRET: your-secret-key-change-in-production
+      VITE_APP_TITLE: SBOM Transparency Check
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+    restart: unless-stopped
+
+volumes:
+  db_data:
+    driver: local
