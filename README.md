@@ -114,5 +114,3 @@ For questions, feature requests, or technical support, contact Yalla Hack.
 ## License
 
 © 2025 Yalla Hack. All rights reserved.
-
-**Designed for Black Hat MEA and high-level technical forums**
